@@ -972,17 +972,18 @@ button:active{transform:scale(.97)}
   } catch (e) { console.log('TON error:', e); }
 
   async function handleConnect() { 
-    if (!tonConnectUI) { 
-      alert('❌ TON Connect SDK failed to load. Please check your internet connection or turn off your VPN.'); 
-      return; 
-    } 
-    try { 
-      toast('Opening wallet...'); 
-      await tonConnectUI.openModal(); 
-    } catch (e) { 
-      alert('❌ Wallet Error: ' + e.message); 
-    } 
-  }
+  async function handleConnect() { 
+  if (!tonConnectUI) { 
+    toast('❌ TON Connect SDK failed to load. Turn off VPN and reload.'); 
+    return; 
+  } 
+  try { 
+    toast('Opening wallet...'); 
+    await tonConnectUI.openModal(); 
+  } catch (e) { 
+    toast('❌ Wallet Error: ' + e.message); 
+  } 
+}
 
   async function handlePay() {
     const tos = document.getElementById('tosCheckbox');
@@ -1032,6 +1033,10 @@ button:active{transform:scale(.97)}
       }
     }
   }
+    // Force VIP Button to work
+document.getElementById('vipBtn').onclick = function() {
+  document.getElementById('vipModal').classList.add('show');
+};
 
   loadState(); 
   updateSpinTimer(); 
