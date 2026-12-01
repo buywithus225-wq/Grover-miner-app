@@ -960,7 +960,13 @@ button:active{transform:scale(.97)}
   let connectedWallet = null; let tonConnectUI = null;
   const PROJECT_WALLET = 'UQBiiE8EcQ-tRSIi4HjKnCYjGJ0Wjh5SA84xyzbc-qdq5ws2';
   try {
-    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://grover-miner-app.onrender.com/tonconnect-manifest.json', buttonRootId: null });
+    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({ 
+      manifestUrl: 'https://grover-miner-app.onrender.com/tonconnect-manifest.json', 
+      buttonRootId: null,
+      uiPreferences: {
+        skipRedirectToWallet: 'never'
+      }
+    });
     tonConnectUI.onStatusChange(wallet => {
       const wi = document.getElementById('walletInfo'); const cb = document.getElementById('connectBtn'); const pb = document.getElementById('payBtn');
       if (wallet) {
@@ -972,17 +978,17 @@ button:active{transform:scale(.97)}
   } catch (e) { console.log('TON error:', e); }
 
   async function handleConnect() { 
-  if (!tonConnectUI) { 
-    toast('❌ TON Connect SDK failed to load. Turn off VPN and reload.'); 
-    return; 
-  } 
-  try { 
-    toast('Opening wallet...'); 
-    await tonConnectUI.openModal(); 
-  } catch (e) { 
-    toast('❌ Wallet Error: ' + e.message); 
-  } 
-}
+    if (!tonConnectUI) { 
+      toast('❌ TON Connect SDK failed to load. Turn off VPN and reload.'); 
+      return; 
+    } 
+    try { 
+      toast('Opening wallet...'); 
+      await tonConnectUI.openModal(); 
+    } catch (e) { 
+      toast('❌ Wallet Error: ' + e.message); 
+    } 
+  }
 
   async function handlePay() {
     const tos = document.getElementById('tosCheckbox');
