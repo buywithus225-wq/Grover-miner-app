@@ -113,7 +113,7 @@ button:active{transform:scale(.97)}
 .task-info{flex:1}
 .task-name{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
 .task-reward{font-size:11px;color:#f5b800;font-weight:800}
-.task-btn{background:linear-gradient(135deg,#f5b800,#ff6b00);color:#0a1428;padding:8px 14px;border-radius:8px;font-size:10px;font-weight:900;border:none;cursor:pointer;font-family:inherit;text-transform:uppercase}
+.task-btn{background:linear-gradient(135deg,#f5b800,#ff6b00);color:#0a1428;padding:8px 14px;border-radius:8px;font-size:10px;font-weight:900;border:none;cursor:pointer;font-family:inherit;text-transform:uppercase;width:auto;}
 .refer-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;background:radial-gradient(circle at center,rgba(0,212,255,.2),transparent 70%);border-radius:18px;margin-bottom:20px}
 .refer-count{font-size:64px;font-weight:900;line-height:1;background:linear-gradient(135deg,#f5b800,#ffdd00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .refer-label{font-size:14px;color:#6ba3ff;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-top:8px}
@@ -482,7 +482,8 @@ button:active{transform:scale(.97)}
     balance: 0, lastClaimTime: Date.now(), lastSpin: null, extraSpinsUsed: 0,
     vipLevel: 1, hasPaid: false, referralCount: 0, referralCode: null, welcomeClaimed: false,
     checkinDay: 1, lastCheckin: null, boostUntil: null, walletPin: null, lastShare: null,
-    ms5: false, ms10: false, ms50: false
+    ms5: false, ms10: false, ms50: false,
+    completedTasks: [] // Tracks completed tasks
   };
 
   function saveState() { try { localStorage.setItem('grover_state_' + CURRENT_USER, JSON.stringify(state)); } catch(e){} }
@@ -820,27 +821,56 @@ button:active{transform:scale(.97)}
   }
 
   let userTasks = [];
+  
+  // UPDATED: Render tasks with completion status
   function renderUserTasks() {
     const list = document.getElementById('tasksList'); if (!list) return;
     list.innerHTML = '';
+    if(!userTasks || userTasks.length === 0) {
+        list.innerHTML = '<div style="text-align:center; color:#a8c5ff; font-size:12px;">No tasks available right now.</div>';
+        return;
+    }
+    
     userTasks.forEach((t, i) => {
+      const isDone = state.completedTasks.includes(t.name);
+      const btnText = isDone ? '✅ DONE' : 'GO';
+      const btnBg = isDone ? '#22c55e' : 'linear-gradient(135deg,#f5b800,#ff6b00)';
+      const btnDisabled = isDone ? 'disabled' : '';
+
       const div = document.createElement('div'); div.className = 'task-item';
-      div.innerHTML = `<div class="task-left"><div class="task-icon">📌</div><div class="task-info"><div class="task-name">${t.name}</div><div class="task-reward">+${t.reward} GROV</div></div></div><button class="task-btn" onclick="doTask('${t.link || ''}')">GO</button>`;
+      div.innerHTML = `<div class="task-left"><div class="task-icon">📌</div><div class="task-info"><div class="task-name">${t.name}</div><div class="task-reward">+${t.reward} GROV</div></div></div><button class="task-btn" style="background:${btnBg};" ${btnDisabled} onclick="doTask('${t.link || ''}', ${t.reward}, '${t.name}')">${btnText}</button>`;
       list.appendChild(div);
     });
   }
 
-  function doTask(link) {
+  // UPDATED: Do task gives reward and marks as complete
+  function doTask(link, reward, taskName) {
+    if (state.completedTasks.includes(taskName)) return toast('❌ Task already completed!');
     if (!link) return toast('❌ No link provided for this task');
+
     if (link === 'SHARE_APP') {
       const today = new Date().toDateString();
       if (state.lastShare === today) return toast('❌ Already shared today!');
-      state.balance += 100; state.lastShare = today; saveState(); updateBalanceDisplay();
+      state.balance += reward; 
+      state.lastShare = today; 
+      state.completedTasks.push(taskName); 
+      saveState(); updateBalanceDisplay();
+      
       const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/GroverMiningBot/app') + '&text=' + encodeURIComponent('Join Grover Miner and earn GROV!');
       if (tg) tg.openTelegramLink(shareUrl);
-      toast('✅ Shared! +100 GROV'); return;
+      toast('✅ Shared! +' + reward + ' GROV'); 
+      renderUserTasks(); 
+      return;
     }
-    if (link) window.open(link, '_blank'); toast('Task opened!');
+
+    window.open(link, '_blank'); 
+    toast('✅ Task opened! Reward added.');
+    
+    state.balance += reward;
+    state.completedTasks.push(taskName);
+    saveState();
+    updateBalanceDisplay();
+    renderUserTasks(); 
   }
 
   function checkReferralMilestones() {
