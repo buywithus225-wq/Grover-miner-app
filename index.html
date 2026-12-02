@@ -123,6 +123,18 @@ button:active{transform:scale(.97)}
 .spin-result-prize{font-size:56px;font-weight:900;background:linear-gradient(135deg,#f5b800,#ffdd00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin:12px 0}
 .spin-result-label{font-size:12px;color:#6ba3ff;text-transform:uppercase;letter-spacing:2px;font-weight:700}
 .spin-result-btn{width:100%;padding:14px;background:linear-gradient(135deg,#f5b800,#ff6b00);color:#0a1428;border:none;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:16px;text-transform:uppercase}
+/* VIP MODAL CSS FIX */
+.vip-modal{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:20px}
+.vip-modal.show{display:flex}
+.vip-content{background:linear-gradient(160deg,#0a2a5a,#061a3a);border:3px solid #f5b800;border-radius:22px;padding:20px;max-width:360px;width:100%;max-height:80vh;overflow-y:auto}
+.vip-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.vip-close{background:none;border:none;color:#f5b800;font-size:24px;cursor:pointer;padding:0;width:auto}
+.vip-tier{background:rgba(255,255,255,.05);border:1px solid rgba(0,212,255,.3);border-radius:12px;padding:12px;margin-bottom:8px}
+.vip-tier-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.vip-tier-name{font-size:14px;font-weight:900;color:#fff}
+.vip-tier-price{font-size:14px;font-weight:900;color:#f5b800}
+.vip-tier-benefits{font-size:10px;color:#a8c5ff;line-height:1.4;margin-bottom:8px}
+.vip-buy-btn{width:100%;padding:8px;background:linear-gradient(135deg,#f5b800,#ff6b00);color:#0a1428;border:none;border-radius:8px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -301,9 +313,7 @@ button:active{transform:scale(.97)}
     <div style="text-align:center;margin-bottom:12px;">
       <div style="font-size:22px;font-weight:900;color:#f5b800;">💰 GROVER WALLET</div>
     </div>
-    <div id="walletConnectWrap" style="margin-bottom: 10px;">
-      <button id="walletConnectBtn" onclick="handleConnect()" style="background:linear-gradient(135deg,#00d4ff,#0088ff);color:#fff; margin-bottom:10px;">🔗 Connect TON Wallet</button>
-    </div>
+    
     <div style="background:rgba(0,212,255,.1); border:1px dashed #00d4ff; border-radius:12px; padding:10px; text-align:center; margin-bottom:14px;">
       <div style="font-size:10px; color:#6ba3ff; font-weight:700;">YOUR INVITE CODE</div>
       <div id="walletInviteCode" style="font-size:18px; font-weight:900; color:#fff; letter-spacing:2px;">Loading...</div>
@@ -319,8 +329,8 @@ button:active{transform:scale(.97)}
     </div>
     <div style="background:rgba(0,212,255,.05); border:1px solid rgba(0,212,255,.2); border-radius:12px; padding:14px; margin-bottom:14px;">
       <div style="font-size:12px; font-weight:900; color:#00d4ff; margin-bottom:8px;">📤 SEND P2P (5% Fee)</div>
-      <input type="text" id="p2pRecipient" class="admin-input" placeholder="Recipient Code (e.g. GRV123456)" style="background:rgba(0,0,0,0.2); border-color:rgba(0,212,255,0.3); color:#fff;">
-      <input type="number" id="p2pAmount" class="admin-input" placeholder="Amount (Max 10,000)" style="background:rgba(0,0,0,0.2); border-color:rgba(0,212,255,0.3); color:#fff;">
+      <input type="text" id="p2pRecipient" class="admin-input" placeholder="Recipient Code (e.g. GRV123456)" style="background:rgba(0,0,0,0.2); border-color:rgba(0,212,255,0.3); color:#fff; width:100%; padding:10px; border-radius:8px; margin-bottom:5px;">
+      <input type="number" id="p2pAmount" class="admin-input" placeholder="Amount (Max 10,000)" style="background:rgba(0,0,0,0.2); border-color:rgba(0,212,255,0.3); color:#fff; width:100%; padding:10px; border-radius:8px; margin-bottom:5px;">
       <button class="collect-btn" onclick="executeP2P()" style="padding:10px; font-size:12px;">SEND GROV</button>
     </div>
     <button style="background:linear-gradient(135deg,#f5b800,#ff6b00); color:#0a1428; margin-bottom:10px;" onclick="requestWithdrawal()">💸 REQUEST WITHDRAWAL</button>
@@ -959,6 +969,7 @@ button:active{transform:scale(.97)}
 
   let connectedWallet = null; let tonConnectUI = null;
   const PROJECT_WALLET = 'UQBiiE8EcQ-tRSIi4HjKnCYjGJ0Wjh5SA84xyzbc-qdq5ws2';
+  
   try {
     tonConnectUI = new TON_CONNECT_UI.TonConnectUI({ 
       manifestUrl: 'https://grover-miner-app.onrender.com/tonconnect-manifest.json', 
@@ -967,13 +978,23 @@ button:active{transform:scale(.97)}
         skipRedirectToWallet: 'never'
       }
     });
+    
     tonConnectUI.onStatusChange(wallet => {
-      const wi = document.getElementById('walletInfo'); const cb = document.getElementById('connectBtn'); const pb = document.getElementById('payBtn');
+      const wi = document.getElementById('walletInfo'); 
+      const cb = document.getElementById('connectBtn'); 
+      const pb = document.getElementById('payBtn');
+
       if (wallet) {
         connectedWallet = wallet; const addr = wallet.account.address;
         if (wi) { wi.textContent = '✅ ' + addr.slice(0, 6) + '...' + addr.slice(-4); wi.classList.add('show'); }
-        if (cb) cb.style.display = 'none'; if (pb) pb.classList.add('show');
-      } else { connectedWallet = null; if (wi) wi.classList.remove('show'); if (cb) cb.style.display = 'block'; if (pb) pb.classList.remove('show'); }
+        if (cb) cb.style.display = 'none'; 
+        if (pb) pb.classList.add('show');
+      } else { 
+        connectedWallet = null; 
+        if (wi) wi.classList.remove('show'); 
+        if (cb) cb.style.display = 'block'; 
+        if (pb) pb.classList.remove('show'); 
+      }
     });
   } catch (e) { console.log('TON error:', e); }
 
@@ -1038,10 +1059,11 @@ button:active{transform:scale(.97)}
       }
     }
   }
-    // Force VIP Button to work
-document.getElementById('vipBtn').onclick = function() {
-  document.getElementById('vipModal').classList.add('show');
-};
+    
+  // Force VIP Button to work
+  document.getElementById('vipBtn').onclick = function() {
+    document.getElementById('vipModal').classList.add('show');
+  };
 
   loadState(); 
   updateSpinTimer(); 
