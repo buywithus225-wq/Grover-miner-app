@@ -1077,18 +1077,26 @@ button:active{transform:scale(.97)}
   }
 
   function checkIncomingReferral() {
-    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-      const startParam = tg.initDataUnsafe.start_param;
-      if (startParam.startsWith('ref_')) {
-        const inviterCode = startParam.replace('ref_', '');
-        if (!localStorage.getItem('joined_via_' + CURRENT_USER)) {
-          localStorage.setItem('joined_via_' + CURRENT_USER, inviterCode);
-          state.balance += 50; saveState(); updateBalanceDisplay();
-          setTimeout(() => { toast('🎉 +50 GROV Welcome via Invite!'); }, 2000);
-        }
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+    const startParam = tg.initDataUnsafe.start_param;
+    if (startParam.startsWith('ref_')) {
+      const inviterCode = startParam.replace('ref_', '');
+      if (!localStorage.getItem('joined_via_' + CURRENT_USER)) {
+        localStorage.setItem('joined_via_' + CURRENT_USER, inviterCode);
+        state.balance += 50; saveState(); updateBalanceDisplay();
+        
+        // 👇 👇 PASTE IT RIGHT HERE 👇 👇
+        fetch(BACKEND_URL + '/api/add-referral', {
+           method: 'POST', headers: { 'Content-Type': 'application/json' },
+           body: JSON.stringify({ inviterCode: inviterCode })
+        }).catch(e => console.log("Referral update failed"));
+        // 👆 👆 END OF PASTE 👆 👆
+
+        setTimeout(() => { toast('🎉 +50 GROV Welcome via Invite!'); }, 2000);
       }
     }
   }
+}
     
   // Force VIP Button to work
   document.getElementById('vipBtn').onclick = function() {
