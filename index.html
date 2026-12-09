@@ -1047,7 +1047,7 @@ button:active{transform:scale(.97)}
     if (!connectedWallet) return toast('Connect wallet first!');
     try {
       toast('Confirm payment...');
-      await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now() / 1000) + 360, messages: [{ address: PROJECT_WALLET, amount: '100000000' }] });
+      await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now() / 1000) + 360, messages: [{ address: PROJECT_WALLET, amount: '50000000' }] });
       
       try {
         await fetch(BACKEND_URL + '/api/pay', {
